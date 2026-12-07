@@ -48,11 +48,11 @@ async function callAI(env, text, source, target) {
     const res = await env.AI.run('@cf/google/gemma-4-26b-a4b-it', {
       messages: [
         {
-          role: 'system',
+          role: 'user',
           content:
-            'You are a professional translator. Translate the following Kannada text into English. Reply with ONLY the English translation — no explanations, no extra words, no quotation marks.',
+            'Translate the following Kannada text into English. Reply with ONLY the English translation — no explanations, no extra words, no quotation marks.\n\n' +
+            text,
         },
-        { role: 'user', content: text },
       ],
       temperature: 0,
       max_tokens: 1024,
@@ -60,7 +60,7 @@ async function callAI(env, text, source, target) {
     let out = res && res.response ? String(res.response).trim() : '';
     out = out.replace(/^["'“”]+|["'“”]+$/g, '').trim();
     if (out) return { translation: out };
-    return { error: 'Empty translation' };
+    return { error: 'Empty translation, raw: ' + JSON.stringify(res).slice(0, 300) };
   } catch (e) {
     return { error: String((e && e.message) || e) };
   }
