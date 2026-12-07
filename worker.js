@@ -1,7 +1,8 @@
 // Avigyani Translate — Cloudflare Worker
 // Translates Kannada <-> English via Cloudflare Workers AI (free tier, no token).
 //   en -> kn: @cf/ai4bharat/indictrans2-en-indic-1B (target_language kan_Knda)
-//   kn -> en: @cf/meta/m2m100-1.2b (ISO codes kn/en)
+//   kn -> en: @cf/meta/llama-3.1-8b-instruct (chat translation — m2m100
+//   returns garbage for Kannada source on Workers AI, in any language-code format)
 // SETUP (once, in the Cloudflare dashboard):
 //   Worker -> Settings -> Bindings -> Add binding -> Workers AI, variable name: AI
 //   Then paste this code in Edit code and Deploy.
@@ -44,12 +45,20 @@ async function callAI(env, text, source, target) {
       if (out) return { translation: out };
       return { error: 'Empty translation' };
     }
-    const res = await env.AI.run('@cf/meta/m2m100-1.2b', {
-      text,
-      source_lang: 'kn',
-      target_lang: 'en',
+    const res = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+      messages: [
+        {
+          role: 'system',
+          content:
+            'You are a professional translator. Translate the following Kannada text into English. Reply with ONLY the English translation — no explanations, no extra words, no quotation marks.',
+        },
+        { role: 'user', content: text },
+      ],
+      temperature: 0,
+      max_tokens: 1024,
     });
-    const out = res && res.translated_text;
+    let out = res && res.response ? String(res.response).trim() : '';
+    out = out.replace(/^["'“”]+|["'“”]+$/g, '').trim();
     if (out) return { translation: out };
     return { error: 'Empty translation' };
   } catch (e) {
