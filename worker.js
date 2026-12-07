@@ -57,10 +57,15 @@ async function callAI(env, text, source, target) {
       temperature: 0,
       max_tokens: 1024,
     });
-    let out = res && res.response ? String(res.response).trim() : '';
-    out = out.replace(/^["'“”]+|["'“”]+$/g, '').trim();
+    // Gemma 4 returns an OpenAI-style chat completion:
+    // { choices: [{ message: { content: "..." } }] }
+    let out =
+      (res && res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) ||
+      (res && res.response) ||
+      '';
+    out = String(out).trim().replace(/^["'“”]+|["'“”]+$/g, '').trim();
     if (out) return { translation: out };
-    return { error: 'Empty translation, raw: ' + JSON.stringify(res).slice(0, 300) };
+    return { error: 'Empty translation' };
   } catch (e) {
     return { error: String((e && e.message) || e) };
   }
