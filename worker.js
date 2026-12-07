@@ -1,6 +1,7 @@
 // Avigyani Translate — Cloudflare Worker
-// Translates Kannada <-> English via Cloudflare Workers AI (Meta m2m100-1.2b).
-// No Hugging Face, no token needed. Free tier: 10,000 neurons/day.
+// Translates Kannada <-> English via Cloudflare Workers AI (free tier, no token).
+//   en -> kn: @cf/ai4bharat/indictrans2-en-indic-1B (target_language kan_Knda)
+//   kn -> en: @cf/meta/m2m100-1.2b (ISO codes kn/en)
 // SETUP (once, in the Cloudflare dashboard):
 //   Worker -> Settings -> Bindings -> Add binding -> Workers AI, variable name: AI
 //   Then paste this code in Edit code and Deploy.
@@ -11,8 +12,6 @@ const ALLOWED_ORIGINS = [
   'https://avigyani.github.io',
   'http://localhost:8000',
 ];
-
-const LANG_NAME = { kn: 'kannada', en: 'english' };
 
 function corsHeaders(origin) {
   const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
@@ -36,10 +35,19 @@ async function callAI(env, text, source, target) {
     return { error: 'AI binding missing — add a Workers AI binding named AI in Worker Settings' };
   }
   try {
+    if (source === 'en' && target === 'kn') {
+      const res = await env.AI.run('@cf/ai4bharat/indictrans2-en-indic-1B', {
+        text,
+        target_language: 'kan_Knda',
+      });
+      const out = res && res.translations && res.translations[0];
+      if (out) return { translation: out };
+      return { error: 'Empty translation' };
+    }
     const res = await env.AI.run('@cf/meta/m2m100-1.2b', {
       text,
-      source_lang: LANG_NAME[source],
-      target_lang: LANG_NAME[target],
+      source_lang: 'kn',
+      target_lang: 'en',
     });
     const out = res && res.translated_text;
     if (out) return { translation: out };
