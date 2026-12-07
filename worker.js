@@ -10,7 +10,7 @@ const MODELS = {
 };
 
 const ALLOWED_ORIGINS = [
-  'https://translate.avigyani.com',
+  'https://avigyani.com',
   'https://avigyani.github.io',
   'http://localhost:8000',
 ];
