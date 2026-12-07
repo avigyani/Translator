@@ -33,29 +33,26 @@ function json(body, status, origin) {
 }
 
 async function callHF(model, text, token) {
-  const urls = [
-    `https://router.huggingface.co/hf-inference/models/${model}`,
-    `https://api-inference.huggingface.co/models/${model}`,
-  ];
-  let lastErr = null;
-  for (const url of urls) {
-    try {
-      const r = await fetch(url, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ inputs: text }),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (r.status === 503 || (data && data.error && /loading/i.test(data.error))) {
-        return { loading: true, wait: (data.estimated_time || 8) };
-      }
-      if (!r.ok) { lastErr = (data && data.error) || `HF error ${r.status}`; continue; }
-      const out = Array.isArray(data) ? data[0]?.translation_text : data.translation_text;
-      if (out) return { translation: out };
-      lastErr = 'Empty translation';
-    } catch (e) { lastErr = String(e); }
-  }
-  return { error: lastErr || 'Translation failed' };
+  // Only the router endpoint: api-inference.huggingface.co is retired (dead).
+  const url = `https://router.huggingface.co/hf-inference/models/${model}`;
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ inputs: text }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 503 || (data && data.error && /loading/i.test(data.error))) {
+      return { loading: true, wait: (data.estimated_time || 8) };
+    }
+    if (!r.ok) {
+      const detail = (data && (data.error || data.message)) || `HTTP ${r.status}`;
+      return { error: `HF ${r.status}: ${detail}` };
+    }
+    const out = Array.isArray(data) ? data[0]?.translation_text : data.translation_text;
+    if (out) return { translation: out };
+    return { error: 'Empty translation' };
+  } catch (e) { return { error: String(e) }; }
 }
 
 export default {
