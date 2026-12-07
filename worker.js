@@ -1,7 +1,7 @@
 // Avigyani Translate — Cloudflare Worker
 // Translates Kannada <-> English via Cloudflare Workers AI (free tier, no token).
 //   en -> kn: @cf/ai4bharat/indictrans2-en-indic-1B (target_language kan_Knda)
-//   kn -> en: @cf/meta/llama-3.1-8b-instruct (chat translation — m2m100
+//   kn -> en: @cf/google/gemma-4-26b-a4b-it (chat translation — m2m100
 //   returns garbage for Kannada source on Workers AI, in any language-code format)
 // SETUP (once, in the Cloudflare dashboard):
 //   Worker -> Settings -> Bindings -> Add binding -> Workers AI, variable name: AI
@@ -45,7 +45,7 @@ async function callAI(env, text, source, target) {
       if (out) return { translation: out };
       return { error: 'Empty translation' };
     }
-    const res = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+    const res = await env.AI.run('@cf/google/gemma-4-26b-a4b-it', {
       messages: [
         {
           role: 'system',
