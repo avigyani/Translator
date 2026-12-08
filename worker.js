@@ -1,10 +1,11 @@
 // Avigyani Translate — Cloudflare Worker
 // Translates Kannada <-> English via Cloudflare Workers AI (free tier, no token).
 //   en -> kn: @cf/ai4bharat/indictrans2-en-indic-1B (target_language kan_Knda)
-//   kn -> en: @cf/meta/llama-3.2-1b-instruct (chat translation — fast 1B model,
-//   trying it for speed 2026-12-08; Gemma 4 (@cf/google/gemma-4-26b-a4b-it)
-//   is the slower-but-accurate fallback if Llama quality is bad. m2m100
-//   returns garbage for Kannada source on Workers AI, in any language-code format)
+//   kn -> en: @cf/google/gemma-4-26b-a4b-it (chat translation — slow ~4-5s but
+//   accurate. Llama 3.2 1B was tried 2026-12-08 for speed but Cloudflare
+//   deprecated it on 2026-11-20 (error 5028), so kn->en broke and we
+//   reverted to Gemma 4 the same morning. m2m100 returns garbage for
+//   Kannada source on Workers AI, in any language-code format)
 // SETUP (once, in the Cloudflare dashboard):
 //   Worker -> Settings -> Bindings -> Add binding -> Workers AI, variable name: AI
 //   Then paste this code in Edit code and Deploy.
@@ -47,7 +48,7 @@ async function callAI(env, text, source, target) {
       if (out) return { translation: out };
       return { error: 'Empty translation' };
     }
-    const res = await env.AI.run('@cf/meta/llama-3.2-1b-instruct', {
+    const res = await env.AI.run('@cf/google/gemma-4-26b-a4b-it', {
       messages: [
         {
           role: 'user',
@@ -59,7 +60,7 @@ async function callAI(env, text, source, target) {
       temperature: 0,
       max_tokens: 1024,
     });
-    // Llama 3.2 1B returns an OpenAI-style chat completion:
+    // Gemma 4 returns an OpenAI-style chat completion:
     // { choices: [{ message: { content: "..." } }] }
     let out =
       (res && res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) ||
