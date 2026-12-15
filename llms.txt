@@ -1,0 +1,16 @@
+# Avigyani Translate
+
+> Free Kannada to English and English to Kannada translator by Avigyani. Type or paste text, swap direction in one tap, copy the translation instantly. No signup, no app install.
+
+- [Avigyani Translate](https://avigyani.com/translator/): Free Kannada ↔ English translator, instant both ways.
+- [FAQ](https://avigyani.com/translator/faq.html): Questions about the translator.
+- [Privacy Policy](https://avigyani.com/translator/privacy.html)
+- [Refund Policy](https://avigyani.com/translator/refund.html)
+
+## Related sites by Avigyani
+
+- [Avigyani Poetry](https://avigyani.com/): Kannada poems by ಅವಿಜ್ಞಾನಿ.
+- [Kannada Dictionary](https://avigyani.com/kannada-dictionary/): 150k+ Kannada words (151,280) with English meanings.
+- [World News Live](https://avigyani.com/world-news-live/): Daily world news briefs.
+- [Prompt Engineering](https://avigyani.com/Prompt-engineering/): Free prompt library + advanced course.
+- [SpecArena](https://avigyani.com/specarena/): Compare mobiles, tablets, laptops and PCs, with phone reviews.
